@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: engineering-regulations-chatbot
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OPENROUTER_API_KEY
+        sync: false        # تُضبط يدوياً وبشكل آمن من لوحة تحكم Render، لا تُكتب هنا
+      - key: OPENROUTER_MODEL
+        value: google/gemma-3-27b-it:free
+      - key: APP_URL
+        sync: false        # ضع رابط تطبيقك الفعلي على Render بعد أول نشر
+      - key: APP_TITLE
+        value: Engineering Regulations Chatbot
+      - key: ALLOWED_ORIGIN
+        sync: false        # مثال: https://your-frontend-domain.com  — اتركه * مؤقتاً إن لزم
