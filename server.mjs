@@ -15,7 +15,7 @@ const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.OPENROUTER_API_KEY;
 const MODEL = process.env.OPENROUTER_MODEL || 'google/gemma-3-27b-it:free';
 // السماح بضبط دومين محدد بدلاً من فتحه للجميع في الإنتاج.
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
+const ALLOWED_ORIGIN = "*";
 
 if (!API_KEY) {
   console.warn('تحذير: OPENROUTER_API_KEY غير مضبوط. اضبطه في متغيرات البيئة قبل التشغيل في الإنتاج.');
@@ -186,28 +186,44 @@ async function readBody(request) {
 
 const server = http.createServer(async (request, response) => {
   try {
-    if (request.method === 'OPTIONS') {
-      return sendJson(response, 204, {});
+    if (request.method === "OPTIONS") {
+      response.writeHead(204, {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Max-Age": "86400",
+      });
+      return response.end();
     }
 
     const url = new URL(request.url, `http://${request.headers.host}`);
 
-    // نقطة فحص الصحة التي تستخدمها Render للتأكد من أن الخدمة تعمل.
-    if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
-      return sendJson(response, 200, { status: 'ok' });
+    if (
+      request.method === "GET" &&
+      (url.pathname === "/" || url.pathname === "/health")
+    ) {
+      return sendJson(response, 200, { status: "ok" });
     }
 
-    if (request.method === 'POST' && url.pathname === '/api/chat') {
+    if (request.method === "POST" && url.pathname === "/api/chat") {
       const body = await readBody(request);
-      const message = typeof body.message === 'string' ? body.message.trim() : '';
-      if (!message) return sendJson(response, 400, { error: 'اكتب رسالة أولاً.' });
-      return sendJson(response, 200, await chat(message.slice(0, 5000), body.history));
+      const message =
+        typeof body.message === "string" ? body.message.trim() : "";
+      if (!message)
+        return sendJson(response, 400, { error: "اكتب رسالة أولاً." });
+      return sendJson(
+        response,
+        200,
+        await chat(message.slice(0, 5000), body.history),
+      );
     }
 
-    return sendJson(response, 404, { error: 'غير موجود.' });
+    return sendJson(response, 404, { error: "غير موجود." });
   } catch (error) {
     console.error(error);
-    sendJson(response, 500, { error: 'تعذر تحليل السؤال، حاول إرساله مرة أخرى.' });
+    sendJson(response, 500, {
+      error: "تعذر تحليل السؤال، حاول إرساله مرة أخرى.",
+    });
   }
 });
 
