@@ -14,8 +14,6 @@ if (process.env.NODE_ENV !== 'production') {
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.OPENROUTER_API_KEY;
 const MODEL = process.env.OPENROUTER_MODEL || 'google/gemma-3-27b-it:free';
-// السماح بضبط دومين محدد بدلاً من فتحه للجميع في الإنتاج.
-const ALLOWED_ORIGIN = "*";
 
 if (!API_KEY) {
   console.warn('تحذير: OPENROUTER_API_KEY غير مضبوط. اضبطه في متغيرات البيئة قبل التشغيل في الإنتاج.');
@@ -166,7 +164,7 @@ async function chat(message, history) {
 function sendJson(response, status, body) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
+    'Access-Control-Allow-Origin': "*",
     'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type'
   });
